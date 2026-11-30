@@ -4,7 +4,8 @@ use std::path::{Path, PathBuf};
 use naite_core::ReleaseProfile;
 
 use crate::state::{
-    DensityPreference, PreferencesState, RepositoryCatalog, RepositoryEntry, ThemePreference,
+    clamp_detail_ratio, clamp_sidebar_ratio, DensityPreference, PreferencesState,
+    RepositoryCatalog, RepositoryEntry, ThemePreference,
 };
 
 pub fn load_repository_catalog() -> Result<RepositoryCatalog, String> {
@@ -361,12 +362,12 @@ fn parse_preferences(raw: &str) -> PreferencesState {
             }
             "sidebar_ratio" => {
                 if let Ok(ratio) = value.parse::<f32>() {
-                    preferences.sidebar_ratio = ratio.clamp(0.14, 0.36);
+                    preferences.sidebar_ratio = clamp_sidebar_ratio(ratio);
                 }
             }
             "detail_ratio" => {
                 if let Ok(ratio) = value.parse::<f32>() {
-                    preferences.detail_ratio = ratio.clamp(0.50, 0.78);
+                    preferences.detail_ratio = clamp_detail_ratio(ratio);
                 }
             }
             "release_profile" => {
@@ -649,5 +650,13 @@ mod tests {
                 .map(|profile| profile.validation_script.clone()),
             Some(None)
         );
+    }
+
+    #[test]
+    fn preferences_parse_clamps_pane_ratios_and_rejects_non_finite_values() {
+        let parsed = parse_preferences("sidebar_ratio\t0.90\ndetail_ratio\tNaN\n");
+
+        assert_eq!(parsed.sidebar_ratio, crate::theme::MAX_SIDEBAR_RATIO);
+        assert_eq!(parsed.detail_ratio, crate::theme::DEFAULT_DETAIL_RATIO);
     }
 }

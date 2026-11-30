@@ -159,6 +159,7 @@ pub(super) fn status_section<'a>(props: StatusSectionProps<'a>) -> Element<'a, M
     if entries.is_empty() {
         rows = rows.push(
             text("None")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(theme::font_regular())
                 .color(color::TEXT_SUBTLE),

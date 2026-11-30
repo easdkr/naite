@@ -9,13 +9,14 @@ use naite_core::{
     WorktreeStatusDetail,
 };
 
+use crate::app::PaneSplitKind;
 use crate::features::repo_open;
 use crate::message::{KeyAction, Message, TabsMessage};
 use crate::persistence::{self, OpenTabsSnapshot};
 use crate::state::{
-    BranchCreateState, CommitFormState, FileInsightState, HistoryRewordState, OpResult, OpSeverity,
-    ReleasePrepPhase, RepositoryState, SidebarClickState, StashBranchState, StashCreateState,
-    TagCreateState, TransientStatus,
+    clamp_detail_ratio, clamp_sidebar_ratio, BranchCreateState, CommitFormState, FileInsightState,
+    HistoryRewordState, OpResult, OpSeverity, ReleasePrepPhase, RepositoryState, SidebarClickState,
+    StashBranchState, StashCreateState, TagCreateState, TransientStatus,
 };
 use crate::tasks;
 use crate::theme::OVERLAY_TRIGGER_SECS;
@@ -195,25 +196,25 @@ impl App {
                 self.window_width = size.width;
                 self.window_height = size.height;
                 self.selection.context_menu = None;
+                self.resize_panes_to_window();
                 self.resize_active_terminal_to_window();
                 Task::none()
             }
             Message::PaneResized(event) => {
-                // Clamp before applying so pane_grid, the persisted preferences,
-                // and the terminal-panel overlay all read the same value — the
-                // terminal panel position is derived from the clamped ratio,
-                // and would otherwise drift away from the sidebar/list edge
-                // when the user drags past the clamp.
-                let clamped = if event.ratio < 0.45 {
-                    let r = event.ratio.clamp(0.14, 0.36);
-                    self.preferences.sidebar_ratio = r;
-                    r
-                } else {
-                    let r = event.ratio.clamp(0.50, 0.78);
-                    self.preferences.detail_ratio = r;
-                    r
+                // Route by split identity. The old ratio threshold misfiled
+                // detail-split drags below 0.45 as sidebar changes.
+                let Some(kind) = self.pane_splits.kind(&event.split) else {
+                    return Task::none();
                 };
-                self.panes.resize(event.split, clamped);
+                match kind {
+                    PaneSplitKind::Sidebar => {
+                        self.preferences.sidebar_ratio = clamp_sidebar_ratio(event.ratio);
+                    }
+                    PaneSplitKind::Detail => {
+                        self.preferences.detail_ratio = clamp_detail_ratio(event.ratio);
+                    }
+                }
+                self.resize_panes_to_window();
                 self.selection.context_menu = None;
                 self.save_preferences()
             }

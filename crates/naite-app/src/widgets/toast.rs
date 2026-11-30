@@ -19,6 +19,7 @@ use iced::{Alignment, Element, Length};
 
 use crate::styles;
 use crate::theme::{self, color};
+use crate::widgets::common::truncate_with_ellipsis;
 use crate::Message;
 
 /// Maximum number of toasts rendered at once. Older toasts (FIFO by
@@ -26,6 +27,11 @@ use crate::Message;
 /// the layer only paints the most recent `MAX_VISIBLE` so the corner
 /// stack never grows past a sane height.
 pub const MAX_VISIBLE: usize = 3;
+
+/// Soft cap on the rendered message length. Failure toasts carry raw Git
+/// stderr, which can span many lines; without a cap a single pill can grow
+/// taller than the window.
+const MESSAGE_MAX_CHARS: usize = 240;
 
 /// Visual variant of a toast. Distinct from `state::OpSeverity`: toasts
 /// are only ever drawn for recoverable operations (success or failure),
@@ -146,7 +152,7 @@ fn toast_pill(app_toast_index: usize, toast: &Toast) -> Element<'_, Message> {
         ToastSeverity::Failure => color::DANGER,
     };
 
-    let label = text(toast.message.as_str())
+    let label = text(truncate_with_ellipsis(&toast.message, MESSAGE_MAX_CHARS))
         .size(theme::FS_SM)
         .font(theme::font_regular())
         .width(Length::Fill)
@@ -166,6 +172,7 @@ fn toast_pill(app_toast_index: usize, toast: &Toast) -> Element<'_, Message> {
     };
 
     let badge = text(badge_glyph(toast.severity))
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .font(theme::font_semibold())
         .color(accent_color);
@@ -185,6 +192,7 @@ fn toast_pill(app_toast_index: usize, toast: &Toast) -> Element<'_, Message> {
 fn dismiss_button(app_toast_index: usize) -> Element<'static, Message> {
     button(
         text("닫기")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_regular())
             .color(color::TEXT_MUTED),

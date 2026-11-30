@@ -98,9 +98,7 @@ impl App {
                         )
                     } else {
                         let visible_indices = self.visible_commit_indices();
-                        let list_width = self.window_width
-                            * (1.0 - self.preferences.sidebar_ratio.clamp(0.14, 0.36))
-                            * self.preferences.detail_ratio.clamp(0.50, 0.78);
+                        let list_width = self.effective_pane_layout().list_width;
                         let error_recovery = self.error_recovery_action();
                         let fatal_error = self.operation.fatal_error.as_deref().or_else(|| {
                             error_recovery.as_ref().and(self.operation.error.as_deref())

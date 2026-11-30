@@ -188,6 +188,7 @@ fn wip_row<'a>(status_detail: &'a WorktreeStatusDetail, selected: bool) -> Eleme
 
     let marker = container(
         text("WIP")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::WARNING),
@@ -895,6 +896,7 @@ pub(crate) fn avatar_badge<'a>(
             container(
                 container(
                     text(author_initials(author_name))
+                        .wrapping(Wrapping::None)
                         .size(theme::FS_XS)
                         .font(theme::font_semibold())
                         .color(color::TEXT),

@@ -34,6 +34,7 @@ pub(super) fn commit_form<'a>(
     container(
         column![
             text("COMMIT")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_XS)
                 .font(theme::font_semibold())
                 .color(color::TEXT_SUBTLE),
@@ -137,6 +138,7 @@ pub fn branch_create_prompt<'a>(
         row![
             column![
                 text("Create branch")
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_BASE)
                     .font(theme::font_semibold())
                     .color(color::TEXT),
@@ -189,6 +191,7 @@ pub fn worktree_create_prompt<'a>(
         row![
             column![
                 text("Create worktree")
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_BASE)
                     .font(theme::font_semibold())
                     .color(color::TEXT),
@@ -268,6 +271,7 @@ pub fn branch_rename_prompt<'a>(
         row![
             column![
                 text("Rename branch")
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_BASE)
                     .font(theme::font_semibold())
                     .color(color::TEXT),
@@ -451,6 +455,7 @@ pub fn stash_create_prompt<'a>(
         row![
             column![
                 text("Create stash")
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_BASE)
                     .font(theme::font_semibold())
                     .color(color::TEXT),
@@ -517,6 +522,7 @@ pub fn history_reword_prompt<'a>(
     container(
         column![
             text("Reword commit")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_BASE)
                 .font(theme::font_semibold())
                 .color(color::TEXT),
@@ -687,6 +693,7 @@ fn tag_push_toggle(checked: bool, loading: bool) -> Element<'static, Message> {
 fn tag_toggle_indicator(checked: bool) -> Element<'static, Message> {
     let mark: Element<'static, Message> = if checked {
         text("✓")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::ACCENT)
@@ -749,6 +756,7 @@ pub fn stash_branch_prompt<'a>(
         row![
             column![
                 text("Create branch from stash")
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_BASE)
                     .font(theme::font_semibold())
                     .color(color::TEXT),

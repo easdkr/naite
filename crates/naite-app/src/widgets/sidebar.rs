@@ -217,6 +217,7 @@ fn section<'a>(
         col = col.push(
             container(
                 text("None")
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_SM)
                     .font(theme::font_regular())
                     .color(color::TEXT_SUBTLE),

@@ -286,10 +286,14 @@ pub fn bottom_status_bar<'a>(tracker: &'a OperationTracker) -> Element<'a, Messa
             row = row.push(operation_entry(op));
         }
 
+        // Clip as a backstop: entries are single-line, so anything that
+        // still overflows a narrow window is cut at the bar edge instead
+        // of being squeezed into per-glyph (vertical) wrapping.
         container(row)
             .width(Length::Fill)
             .height(Length::Fixed(theme::STATUS_BAR_HEIGHT))
             .align_y(Alignment::Center)
+            .clip(true)
             .style(styles::bottom_status_bar_surface)
             .into()
     }
@@ -316,6 +320,7 @@ fn is_successful_auto_fetch(op: &CompletedOperation) -> bool {
 
 fn separator_glyph<'a>() -> Element<'a, Message> {
     text("·")
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .color(color::TEXT_SUBTLE)
         .into()
@@ -332,10 +337,12 @@ fn success_entry<'a>(op: &'a CompletedOperation) -> Element<'a, Message> {
     row![
         result_glyph("✓", color::SUCCESS),
         text(op.label.as_str())
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_regular())
             .color(color::TEXT_MUTED),
         text(format_instant_ago(op.completed_at))
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_regular())
             .color(color::TEXT_SUBTLE),
@@ -356,15 +363,27 @@ fn error_pill<'a>(op: &'a CompletedOperation) -> Element<'a, Message> {
         row![
             result_glyph("✗", color::DANGER),
             text(op.label.as_str())
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(theme::font_semibold())
                 .color(color::TEXT),
-            text("·").size(theme::FS_SM).color(color::TEXT_SUBTLE),
-            text(truncated)
+            text("·")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
-                .font(theme::font_regular())
-                .color(color::TEXT_MUTED),
-            Space::with_width(Length::Fill),
+                .color(color::TEXT_SUBTLE),
+            // The message is the only flexible part of the pill: it takes
+            // the width left over by the fixed segments of every entry and
+            // clips, so sibling entries and the Dismiss button never get
+            // starved of width.
+            container(
+                text(truncated)
+                    .size(theme::FS_SM)
+                    .font(theme::font_regular())
+                    .wrapping(Wrapping::None)
+                    .color(color::TEXT_MUTED),
+            )
+            .width(Length::Fill)
+            .clip(true),
             dismiss_button(op.id),
         ]
         .align_y(Alignment::Center)
@@ -377,6 +396,7 @@ fn error_pill<'a>(op: &'a CompletedOperation) -> Element<'a, Message> {
 
 fn result_glyph<'a>(glyph: &'a str, color: iced::Color) -> Element<'a, Message> {
     text(glyph)
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .font(theme::font_semibold())
         .color(color)

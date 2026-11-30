@@ -483,6 +483,7 @@ fn empty_terminal<'a>(repo_path: Option<&'a Path>) -> Element<'a, Message> {
     container(
         column![
             text("Terminal")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_BASE)
                 .font(theme::font_semibold())
                 .color(color::TEXT),

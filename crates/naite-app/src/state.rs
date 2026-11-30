@@ -584,8 +584,8 @@ impl Default for PreferencesState {
             release_profiles: HashMap::new(),
             display_options_open: false,
             shortcuts_open: false,
-            sidebar_ratio: 0.20,
-            detail_ratio: 0.66,
+            sidebar_ratio: crate::theme::DEFAULT_SIDEBAR_RATIO,
+            detail_ratio: crate::theme::DEFAULT_DETAIL_RATIO,
         }
     }
 }
@@ -711,6 +711,31 @@ impl PreferencesState {
             DensityPreference::Compact => 12,
             DensityPreference::Dense => 8,
         }
+    }
+}
+
+/// Clamps a sidebar ratio to its preference range. Non-finite input (for example
+/// a malformed persisted value) falls back to the default instead of propagating.
+pub fn clamp_sidebar_ratio(ratio: f32) -> f32 {
+    if ratio.is_finite() {
+        ratio.clamp(
+            crate::theme::MIN_SIDEBAR_RATIO,
+            crate::theme::MAX_SIDEBAR_RATIO,
+        )
+    } else {
+        crate::theme::DEFAULT_SIDEBAR_RATIO
+    }
+}
+
+/// Clamps a detail ratio to its preference range; see [`clamp_sidebar_ratio`].
+pub fn clamp_detail_ratio(ratio: f32) -> f32 {
+    if ratio.is_finite() {
+        ratio.clamp(
+            crate::theme::MIN_DETAIL_RATIO,
+            crate::theme::MAX_DETAIL_RATIO,
+        )
+    } else {
+        crate::theme::DEFAULT_DETAIL_RATIO
     }
 }
 

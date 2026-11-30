@@ -95,14 +95,15 @@ fn recoverable_error_card<'a>(display_error: Cow<'a, str>) -> Element<'a, Messag
     container(
         row![
             text("✗")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(theme::font_semibold())
                 .color(color::DANGER),
             text(display_error)
                 .size(theme::FS_SM)
                 .font(theme::font_regular())
+                .width(Length::Fill)
                 .color(color::TEXT),
-            Space::with_width(Length::Fill),
             button(text("Dismiss").size(theme::FS_SM).wrapping(Wrapping::None))
                 .padding(Padding::from([2, theme::SP_SM]))
                 .style(styles::subtle_button)
@@ -120,6 +121,7 @@ pub(super) fn empty_state<'a>() -> Element<'a, Message> {
     container(
         column![
             text("naite")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_XL)
                 .font(theme::font_semibold())
                 .color(color::TEXT_MUTED),

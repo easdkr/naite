@@ -69,6 +69,7 @@ fn progress_card_content<'a>(op: &'a ActiveOperation, frame: usize) -> Element<'
     if let Some((current, total)) = op.step {
         content = content.push(
             text(format!("Step {current}/{total}"))
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(theme::font_regular())
                 .width(Length::Fill)

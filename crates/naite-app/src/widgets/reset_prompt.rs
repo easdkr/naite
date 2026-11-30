@@ -83,6 +83,7 @@ pub fn reset_prompt<'a>(prompt: &'a ResetPrompt, loading: bool) -> Element<'a, M
 fn mode_hint<'a>(name: &'a str, description: &'a str) -> Element<'a, Message> {
     row![
         text(name)
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_semibold())
             .color(color::TEXT),
