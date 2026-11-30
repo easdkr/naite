@@ -12,6 +12,7 @@ pub fn display_options_panel(preferences: &PreferencesState) -> Element<'_, Mess
             header("Display options", Message::ToggleDisplayOptions),
             row![
                 text("Density")
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_SM)
                     .font(theme::font_semibold())
                     .color(color::TEXT_SUBTLE)
@@ -94,6 +95,7 @@ pub fn shortcut_help_overlay() -> Element<'static, Message> {
     for (keys, action) in general_rows {
         body = body.push(row![
             text(keys)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(iced::Font::MONOSPACE)
                 .color(color::TEXT)
@@ -108,6 +110,7 @@ pub fn shortcut_help_overlay() -> Element<'static, Message> {
 
     body = body.push(
         text("COMMIT ACTIONS")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::TEXT_SUBTLE),
@@ -116,6 +119,7 @@ pub fn shortcut_help_overlay() -> Element<'static, Message> {
     for (keys, action) in commit_action_rows {
         body = body.push(row![
             text(keys)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(iced::Font::MONOSPACE)
                 .color(color::TEXT)
@@ -138,11 +142,12 @@ pub fn shortcut_help_overlay() -> Element<'static, Message> {
 fn header<'a>(label: &'a str, close_message: Message) -> Element<'a, Message> {
     row![
         text(label.to_uppercase())
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::TEXT_SUBTLE),
         Space::with_width(Length::Fill),
-        button(text("Close").size(theme::FS_SM))
+        button(text("Close").wrapping(Wrapping::None).size(theme::FS_SM))
             .padding(Padding::from([3, 8]))
             .style(styles::subtle_button)
             .on_press(close_message),
@@ -171,6 +176,7 @@ fn option_button<'a>(label: &'static str, active: bool, message: Message) -> Ele
 fn toggle_row<'a>(label: &'static str, active: bool, message: Message) -> Element<'a, Message> {
     row![
         text(label)
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_regular())
             .color(color::TEXT_MUTED)

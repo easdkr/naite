@@ -691,9 +691,7 @@ impl App {
         // so columns scale with that pane while rows stay anchored to the
         // fixed panel envelope. Character metrics are shared with selection
         // hit-testing so rendered rows and mouse coordinates stay aligned.
-        let sidebar_ratio = self.preferences.sidebar_ratio.clamp(0.14, 0.36);
-        let detail_ratio = self.preferences.detail_ratio.clamp(0.50, 0.78);
-        let panel_width = self.window_width * (1.0 - sidebar_ratio) * detail_ratio;
+        let panel_width = self.effective_pane_layout().list_width;
         let body_height = (crate::widgets::TERMINAL_PANEL_HEIGHT
             - crate::widgets::panel_chrome(&self.terminal))
         .max(60.0);

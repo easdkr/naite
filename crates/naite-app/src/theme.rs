@@ -216,6 +216,21 @@ pub const R_PILL: f32 = 999.0;
 // thresholds consumed by Wave 2+ feature work.
 pub const MIN_WINDOW_WIDTH: f32 = 1024.0;
 pub const MIN_WINDOW_HEIGHT: f32 = 640.0;
+pub const DEFAULT_WINDOW_WIDTH: f32 = 1200.0;
+pub const DEFAULT_WINDOW_HEIGHT: f32 = 760.0;
+
+// Pane split preferences are ratios. The pixel minimums below are a hard floor
+// applied on top of them, so a narrow window keeps every pane readable.
+pub const DEFAULT_SIDEBAR_RATIO: f32 = 0.20;
+pub const MIN_SIDEBAR_RATIO: f32 = 0.14;
+pub const MAX_SIDEBAR_RATIO: f32 = 0.36;
+pub const DEFAULT_DETAIL_RATIO: f32 = 0.66;
+pub const MIN_DETAIL_RATIO: f32 = 0.50;
+pub const MAX_DETAIL_RATIO: f32 = 0.78;
+pub const MIN_SIDEBAR_PANE_WIDTH: f32 = 200.0;
+pub const MIN_COMMIT_LIST_PANE_WIDTH: f32 = 320.0;
+pub const MIN_DETAIL_PANE_WIDTH: f32 = 300.0;
+
 pub const STATUS_BAR_HEIGHT: f32 = 24.0;
 pub const MAX_MODAL_HEIGHT: f32 = 600.0;
 pub const OVERLAY_TRIGGER_SECS: u64 = 2;

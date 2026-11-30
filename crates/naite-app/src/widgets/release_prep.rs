@@ -132,10 +132,12 @@ pub fn release_prep_progress(state: &ReleasePrepState) -> Element<'_, Message> {
     column![
         row![
             text(spinner)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_LG)
                 .font(iced::Font::MONOSPACE)
                 .color(color::ACCENT),
             text("Release Promotion")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_LG)
                 .font(theme::font_semibold())
                 .color(color::TEXT),
@@ -185,6 +187,7 @@ pub fn release_prep_actions(state: &ReleasePrepState, loading: bool) -> Element<
             } else {
                 " "
             })
+            .wrapping(Wrapping::None)
             .size(theme::FS_LG)
             .font(iced::Font::MONOSPACE)
             .color(if loading {
@@ -342,6 +345,7 @@ pub fn release_prep_actions(state: &ReleasePrepState, loading: bool) -> Element<
 
 fn section_label(label: &str) -> Element<'_, Message> {
     text(label)
+        .wrapping(Wrapping::None)
         .size(theme::FS_XS)
         .font(theme::font_semibold())
         .color(color::TEXT_SUBTLE)
@@ -388,6 +392,7 @@ fn validation_script_row(state: &ReleasePrepState, locked: bool) -> Element<'_, 
     container(
         row![
             text(status_glyph)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(iced::Font::MONOSPACE)
                 .color(status_color),
@@ -447,6 +452,7 @@ fn action_row<'a>(
     container(
         row![
             text(status_glyph)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(iced::Font::MONOSPACE)
                 .color(status_color),
@@ -517,6 +523,7 @@ fn step_progress_row<'a>(
 
     row![
         text(status_glyph)
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(iced::Font::MONOSPACE)
             .color(status_color),
@@ -537,6 +544,7 @@ fn field<'a>(
 ) -> Element<'a, Message> {
     column![
         text(label)
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::TEXT_SUBTLE),
@@ -562,6 +570,7 @@ fn selection_field<'a>(
 
     column![
         text(label)
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::TEXT_SUBTLE),
@@ -612,6 +621,7 @@ fn sync_row<'a>(label: &'a str, branch: &'a ReleaseBranchSync) -> Element<'a, Me
     container(
         row![
             text(label)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_SM)
                 .font(theme::font_semibold())
                 .color(color::TEXT),

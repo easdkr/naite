@@ -173,6 +173,7 @@ fn approx_header_height() -> f32 {
 fn ghost_row<'a>(row_data: &'a RebasePlanRow, show_author_email: bool) -> Element<'a, Message> {
     let dropped = row_data.action == RebaseAction::Drop;
     let sha = text(short_id(&row_data.commit.id))
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .font(iced::Font::MONOSPACE)
         .color(color::with_alpha(color::TEXT_MUTED, 0.85));
@@ -192,6 +193,7 @@ fn ghost_row<'a>(row_data: &'a RebasePlanRow, show_author_email: bool) -> Elemen
 
     let action = container(
         text(action_label(row_data.action))
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_semibold())
             .color(color::with_alpha(action_color(row_data.action), 0.9)),
@@ -773,6 +775,7 @@ fn plan_row<'a>(
     .into();
 
     let sha = text(short_id(&row_data.commit.id))
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .font(iced::Font::MONOSPACE)
         .color(color::TEXT_MUTED);
@@ -942,6 +945,7 @@ fn rebase_summary(session: &InteractiveRebaseSession) -> Element<'_, Message> {
             session.selected.saturating_add(1).min(session.plan.len()),
             session.plan.len()
         ))
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .font(theme::font_regular())
         .color(color::TEXT_MUTED),
@@ -1030,6 +1034,7 @@ fn is_merge_action(action: RebaseAction) -> bool {
 
 fn detail_label(label: &'static str) -> Element<'static, Message> {
     text(label)
+        .wrapping(Wrapping::None)
         .size(theme::FS_XS)
         .font(theme::font_semibold())
         .color(color::TEXT_SUBTLE)

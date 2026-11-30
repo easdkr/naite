@@ -74,13 +74,12 @@ pub enum Wrapping {
     /// No wrapping.
     None,
     /// Wraps at the word level.
-    ///
-    /// This is the default.
-    #[default]
     Word,
     /// Wraps at the glyph level.
     Glyph,
     /// Wraps at the word level, or fallback to glyph level if a word can't fit on a line by itself.
+    /// This is the default.
+    #[default]
     WordOrGlyph,
 }
 

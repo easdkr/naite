@@ -8,13 +8,15 @@ use crate::features::fetch::FetchScope;
 use crate::features::history;
 use crate::features::rebase::{InteractiveRebaseSession, RebaseApplyMode};
 use crate::state::{
-    AvatarCache, BranchCreateBase, BranchCreateState, BranchManageRenameState, CommandPaletteState,
-    CommitFormState, FileInsightState, GitHubIssuesState, HistoryRewordState, OperationId,
-    OperationState, OperationTracker, PreferencesState, PullRequestsState, ReleasePrepState,
-    RepositoryCatalog, RepositoryManagerState, RepositoryState, RepositoryTabsState,
-    SelectionState, SidebarState, StashBranchState, StashCreateState, TagCreateState,
-    TerminalState, UndoCheckpoint, WorkspaceState, WorktreeCreateState,
+    clamp_detail_ratio, clamp_sidebar_ratio, AvatarCache, BranchCreateBase, BranchCreateState,
+    BranchManageRenameState, CommandPaletteState, CommitFormState, FileInsightState,
+    GitHubIssuesState, HistoryRewordState, OperationId, OperationState, OperationTracker,
+    PreferencesState, PullRequestsState, ReleasePrepState, RepositoryCatalog,
+    RepositoryManagerState, RepositoryState, RepositoryTabsState, SelectionState, SidebarState,
+    StashBranchState, StashCreateState, TagCreateState, TerminalState, UndoCheckpoint,
+    WorkspaceState, WorktreeCreateState,
 };
+use crate::theme;
 use crate::widgets::Toast;
 
 pub struct App {
@@ -47,6 +49,7 @@ pub struct App {
     pub(crate) command_palette: CommandPaletteState,
     pub(crate) search_query: String,
     pub(crate) panes: pane_grid::State<PaneId>,
+    pub(crate) pane_splits: PaneSplitIds,
     pub(crate) commit_list_id: scrollable::Id,
     pub(crate) search_input_id: text_input::Id,
     pub(crate) branch_create_input_id: text_input::Id,
@@ -373,6 +376,8 @@ impl Default for App {
 
 impl App {
     pub(crate) fn with_preferences(preferences: PreferencesState) -> Self {
+        let (panes, pane_splits) = initial_panes(&preferences, theme::DEFAULT_WINDOW_WIDTH);
+
         Self {
             repo: RepositoryState::default(),
             selection: SelectionState::default(),
@@ -402,7 +407,8 @@ impl App {
             redo_stack: Vec::new(),
             command_palette: CommandPaletteState::default(),
             search_query: String::new(),
-            panes: initial_panes(&preferences),
+            panes,
+            pane_splits,
             commit_list_id: scrollable::Id::unique(),
             search_input_id: text_input::Id::unique(),
             branch_create_input_id: text_input::Id::unique(),
@@ -420,8 +426,8 @@ impl App {
             pull_request_worktree_branch_input_id: text_input::Id::unique(),
             terminal_input_id: text_input::Id::unique(),
             command_palette_input_id: text_input::Id::unique(),
-            window_width: 1200.0,
-            window_height: 760.0,
+            window_width: theme::DEFAULT_WINDOW_WIDTH,
+            window_height: theme::DEFAULT_WINDOW_HEIGHT,
             commit_list_scroll_y: 0.0,
             commit_list_viewport_height: 0.0,
             provider_cli_notice_shown: false,
@@ -429,6 +435,26 @@ impl App {
             operation_tracker: OperationTracker::default(),
             status_animation_frame: 0,
             overlay_visible: None,
+        }
+    }
+
+    pub(crate) fn effective_pane_layout(&self) -> PaneLayout {
+        pane_layout_for_width(
+            self.window_width,
+            self.preferences.sidebar_ratio,
+            self.preferences.detail_ratio,
+        )
+    }
+
+    /// Re-applies the pixel-constrained layout to both splits. Preferences are
+    /// left untouched, so preferred ratios return once the window is wide enough.
+    pub(crate) fn resize_panes_to_window(&mut self) {
+        let layout = self.effective_pane_layout();
+        if let Some(split) = self.pane_splits.sidebar {
+            self.panes.resize(split, layout.sidebar_ratio);
+        }
+        if let Some(split) = self.pane_splits.detail {
+            self.panes.resize(split, layout.detail_ratio);
         }
     }
 
@@ -1989,17 +2015,222 @@ fn upstream_branch_local_name(upstream: &str) -> Option<&str> {
     (!branch.is_empty() && branch != "HEAD").then_some(branch)
 }
 
-pub(crate) fn initial_panes(preferences: &PreferencesState) -> pane_grid::State<PaneId> {
+pub(crate) fn initial_panes(
+    preferences: &PreferencesState,
+    window_width: f32,
+) -> (pane_grid::State<PaneId>, PaneSplitIds) {
+    let layout = pane_layout_for_width(
+        window_width,
+        preferences.sidebar_ratio,
+        preferences.detail_ratio,
+    );
+    let mut split_ids = PaneSplitIds::default();
     let (mut panes, sidebar) = pane_grid::State::new(PaneId::Sidebar);
     if let Some((list, sidebar_split)) =
         panes.split(pane_grid::Axis::Vertical, sidebar, PaneId::List)
     {
-        panes.resize(sidebar_split, preferences.sidebar_ratio.clamp(0.14, 0.36));
+        split_ids.sidebar = Some(sidebar_split);
+        panes.resize(sidebar_split, layout.sidebar_ratio);
         if let Some((_detail, detail_split)) =
             panes.split(pane_grid::Axis::Vertical, list, PaneId::Detail)
         {
-            panes.resize(detail_split, preferences.detail_ratio.clamp(0.50, 0.78));
+            split_ids.detail = Some(detail_split);
+            panes.resize(detail_split, layout.detail_ratio);
         }
     }
-    panes
+    (panes, split_ids)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum PaneSplitKind {
+    Sidebar,
+    Detail,
+}
+
+#[derive(Default)]
+pub(crate) struct PaneSplitIds {
+    sidebar: Option<pane_grid::Split>,
+    detail: Option<pane_grid::Split>,
+}
+
+impl PaneSplitIds {
+    pub(crate) fn kind(&self, split: &pane_grid::Split) -> Option<PaneSplitKind> {
+        if self.sidebar.as_ref() == Some(split) {
+            Some(PaneSplitKind::Sidebar)
+        } else if self.detail.as_ref() == Some(split) {
+            Some(PaneSplitKind::Detail)
+        } else {
+            None
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct PaneLayout {
+    /// Split ratios handed to `pane_grid`, after pixel minimums are applied.
+    pub sidebar_ratio: f32,
+    pub detail_ratio: f32,
+    /// Pixel width of the commit-list pane, which also hosts the terminal panel.
+    pub list_width: f32,
+}
+
+/// Derives split ratios for `window_width` from the preferred ratios. Preferences
+/// are never modified here: a narrow window clamps only this result, so the
+/// preferred ratios return once the window is wide enough again.
+pub(crate) fn pane_layout_for_width(
+    window_width: f32,
+    preferred_sidebar_ratio: f32,
+    preferred_detail_ratio: f32,
+) -> PaneLayout {
+    let sidebar_ratio = clamp_sidebar_ratio(preferred_sidebar_ratio);
+    let detail_ratio = clamp_detail_ratio(preferred_detail_ratio);
+    if !window_width.is_finite() || window_width <= 0.0 {
+        return PaneLayout {
+            sidebar_ratio,
+            detail_ratio,
+            list_width: 0.0,
+        };
+    }
+
+    // The pixel minimums sum to less than MIN_WINDOW_WIDTH, so this scaling only
+    // engages for programmatic sizes below it. It keeps the panes filling the
+    // window instead of overflowing it.
+    let min_total = theme::MIN_SIDEBAR_PANE_WIDTH
+        + theme::MIN_COMMIT_LIST_PANE_WIDTH
+        + theme::MIN_DETAIL_PANE_WIDTH;
+    let scale = (window_width / min_total).min(1.0);
+    let min_sidebar = theme::MIN_SIDEBAR_PANE_WIDTH * scale;
+    let min_list = theme::MIN_COMMIT_LIST_PANE_WIDTH * scale;
+    let min_detail = theme::MIN_DETAIL_PANE_WIDTH * scale;
+
+    let sidebar_width = (window_width * sidebar_ratio).clamp(
+        min_sidebar,
+        (window_width - min_list - min_detail).max(min_sidebar),
+    );
+    let right_width = window_width - sidebar_width;
+    let list_width =
+        (right_width * detail_ratio).clamp(min_list, (right_width - min_detail).max(min_list));
+
+    PaneLayout {
+        sidebar_ratio: sidebar_width / window_width,
+        detail_ratio: list_width / right_width,
+        list_width,
+    }
+}
+
+#[cfg(test)]
+mod pane_layout_tests {
+    use super::*;
+    use crate::Message;
+
+    const PX_TOLERANCE: f32 = 0.01;
+    const RATIO_TOLERANCE: f32 = 1e-4;
+
+    fn sidebar_px(layout: PaneLayout, window_width: f32) -> f32 {
+        window_width * layout.sidebar_ratio
+    }
+
+    fn detail_px(layout: PaneLayout, window_width: f32) -> f32 {
+        window_width * (1.0 - layout.sidebar_ratio) - layout.list_width
+    }
+
+    fn assert_pixel_minimums(layout: PaneLayout, window_width: f32) {
+        assert!(sidebar_px(layout, window_width) >= theme::MIN_SIDEBAR_PANE_WIDTH - PX_TOLERANCE);
+        assert!(layout.list_width >= theme::MIN_COMMIT_LIST_PANE_WIDTH - PX_TOLERANCE);
+        assert!(detail_px(layout, window_width) >= theme::MIN_DETAIL_PANE_WIDTH - PX_TOLERANCE);
+    }
+
+    #[test]
+    fn wide_window_keeps_preferred_ratios() {
+        let layout = pane_layout_for_width(1_600.0, 0.20, 0.66);
+
+        assert!((layout.sidebar_ratio - 0.20).abs() < RATIO_TOLERANCE);
+        assert!((layout.detail_ratio - 0.66).abs() < RATIO_TOLERANCE);
+        assert_pixel_minimums(layout, 1_600.0);
+    }
+
+    #[test]
+    fn narrow_window_clamps_list_split_to_pixel_minimums() {
+        let layout = pane_layout_for_width(1_024.0, 0.20, 0.66);
+
+        assert_pixel_minimums(layout, 1_024.0);
+        assert!(layout.detail_ratio < 0.66);
+    }
+
+    #[test]
+    fn tiny_windows_scale_minimums_and_still_fill_the_width() {
+        let width = 600.0;
+        let layout = pane_layout_for_width(width, 0.20, 0.66);
+        let min_total = theme::MIN_SIDEBAR_PANE_WIDTH
+            + theme::MIN_COMMIT_LIST_PANE_WIDTH
+            + theme::MIN_DETAIL_PANE_WIDTH;
+        let scale = width / min_total;
+
+        assert!(
+            (layout.list_width - theme::MIN_COMMIT_LIST_PANE_WIDTH * scale).abs() < PX_TOLERANCE
+        );
+        assert!(
+            (sidebar_px(layout, width) + layout.list_width + detail_px(layout, width) - width)
+                .abs()
+                < PX_TOLERANCE
+        );
+    }
+
+    #[test]
+    fn non_finite_preferences_fall_back_to_defaults() {
+        let layout = pane_layout_for_width(1_600.0, f32::NAN, f32::INFINITY);
+
+        assert!((layout.sidebar_ratio - theme::DEFAULT_SIDEBAR_RATIO).abs() < RATIO_TOLERANCE);
+        assert!((layout.detail_ratio - theme::DEFAULT_DETAIL_RATIO).abs() < RATIO_TOLERANCE);
+    }
+
+    #[test]
+    fn pane_split_ids_identify_each_created_split() {
+        let (_panes, splits) =
+            initial_panes(&PreferencesState::default(), theme::DEFAULT_WINDOW_WIDTH);
+        let sidebar = splits.sidebar.expect("sidebar split is created");
+        let detail = splits.detail.expect("detail split is created");
+
+        assert_ne!(sidebar, detail);
+        assert_eq!(splits.kind(&sidebar), Some(PaneSplitKind::Sidebar));
+        assert_eq!(splits.kind(&detail), Some(PaneSplitKind::Detail));
+    }
+
+    #[test]
+    fn pane_resize_routes_by_split_identity_not_by_ratio() {
+        let mut app = App::default();
+        let sidebar = app.pane_splits.sidebar.expect("sidebar split is created");
+        let detail = app.pane_splits.detail.expect("detail split is created");
+
+        // A detail-split drag below 0.45 used to be filed as a sidebar change.
+        let _ = app.update(Message::PaneResized(pane_grid::ResizeEvent {
+            split: detail,
+            ratio: 0.30,
+        }));
+        assert_eq!(app.preferences.detail_ratio, theme::MIN_DETAIL_RATIO);
+        assert_eq!(app.preferences.sidebar_ratio, theme::DEFAULT_SIDEBAR_RATIO);
+
+        let _ = app.update(Message::PaneResized(pane_grid::ResizeEvent {
+            split: sidebar,
+            ratio: 0.60,
+        }));
+        assert_eq!(app.preferences.sidebar_ratio, theme::MAX_SIDEBAR_RATIO);
+        assert_eq!(app.preferences.detail_ratio, theme::MIN_DETAIL_RATIO);
+    }
+
+    #[test]
+    fn window_resize_keeps_preferences_and_restores_ratios_when_wide_again() {
+        let mut app = App::default();
+
+        let _ = app.update(Message::WindowResized(iced::Size::new(1_024.0, 640.0)));
+        assert_pixel_minimums(app.effective_pane_layout(), 1_024.0);
+        assert_eq!(app.preferences.detail_ratio, theme::DEFAULT_DETAIL_RATIO);
+
+        let _ = app.update(Message::WindowResized(iced::Size::new(1_600.0, 900.0)));
+        assert!(
+            (app.effective_pane_layout().detail_ratio - theme::DEFAULT_DETAIL_RATIO).abs()
+                < RATIO_TOLERANCE
+        );
+        assert_eq!(app.preferences.detail_ratio, theme::DEFAULT_DETAIL_RATIO);
+    }
 }

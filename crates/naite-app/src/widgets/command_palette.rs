@@ -1,7 +1,8 @@
 //! Command palette overlay.
 
 use iced::widget::{
-    button, column, container, mouse_area, row, scrollable, stack, text, text_input, Space,
+    button, column, container, mouse_area, row, scrollable, stack, text, text::Wrapping,
+    text_input, Space,
 };
 use iced::{Alignment, Background, Element, Length, Padding};
 
@@ -60,11 +61,12 @@ pub fn command_palette<'a>(
 ) -> Element<'a, Message> {
     let header = row![
         text("COMMAND PALETTE")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::TEXT_SUBTLE),
         Space::with_width(Length::Fill),
-        button(text("Close").size(theme::FS_SM))
+        button(text("Close").wrapping(Wrapping::None).size(theme::FS_SM))
             .padding(Padding::from([3, 8]))
             .style(styles::subtle_button)
             .on_press(Message::from(command_palette_feature::Message::Closed)),
@@ -145,6 +147,7 @@ fn command_palette_row<'a>(
     } else {
         container(
             text(command.shortcut)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_XS)
                 .font(iced::Font::MONOSPACE)
                 .color(if selected {
@@ -163,6 +166,7 @@ fn command_palette_row<'a>(
             .style(styles::command_palette_selection_rail(selected)),
         column![
             text(command.label)
+                .wrapping(Wrapping::None)
                 .size(theme::FS_BASE)
                 .font(if selected {
                     theme::font_semibold()

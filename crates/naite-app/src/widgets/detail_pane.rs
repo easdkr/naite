@@ -238,6 +238,7 @@ fn github_issue_detail<'a>(issue: &'a GitHubIssueSummary) -> Element<'a, Message
 
     column![
         text("GITHUB ISSUE")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .color(color::TEXT_SUBTLE)
             .font(theme::font_semibold()),
@@ -269,6 +270,7 @@ fn github_issue_detail<'a>(issue: &'a GitHubIssueSummary) -> Element<'a, Message
                 labeled_row(
                     "Author",
                     text(issue.author.clone())
+                        .wrapping(Wrapping::None)
                         .size(theme::FS_SM)
                         .font(theme::font_regular())
                         .color(color::TEXT)
@@ -277,6 +279,7 @@ fn github_issue_detail<'a>(issue: &'a GitHubIssueSummary) -> Element<'a, Message
                 labeled_row(
                     "Updated",
                     text(issue.updated_at.clone())
+                        .wrapping(Wrapping::None)
                         .size(theme::FS_SM)
                         .font(theme::font_regular())
                         .color(color::TEXT_MUTED)
@@ -314,6 +317,7 @@ fn stash_overview<'a>(
     column![
         row![
             text("STASH")
+                .wrapping(Wrapping::None)
                 .size(theme::FS_XS)
                 .color(color::TEXT_SUBTLE)
                 .font(theme::font_semibold()),
@@ -470,6 +474,7 @@ fn pull_request_detail<'a>(
     let author_value: Element<'a, Message> = row![
         avatar_widget(pull_request.author_avatar_url.as_deref(), avatars),
         text(pull_request.author.clone())
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_regular())
             .color(color::TEXT),
@@ -480,6 +485,7 @@ fn pull_request_detail<'a>(
 
     let reviewers_value: Element<'a, Message> = if pull_request.reviewers.is_empty() {
         text("No reviewers")
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_regular())
             .color(color::TEXT_SUBTLE)
@@ -504,6 +510,7 @@ fn pull_request_detail<'a>(
 
     let labels_value: Element<'a, Message> = if pull_request.labels.is_empty() {
         text("No labels")
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_regular())
             .color(color::TEXT_SUBTLE)
@@ -517,6 +524,7 @@ fn pull_request_detail<'a>(
     };
 
     let updated_value: Element<'a, Message> = text(pull_request.updated_at.clone())
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .font(theme::font_regular())
         .color(color::TEXT_MUTED)
@@ -545,6 +553,7 @@ fn pull_request_detail<'a>(
 
     column![
         text("PULL REQUEST")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .color(color::TEXT_SUBTLE)
             .font(theme::font_semibold()),
@@ -556,6 +565,7 @@ fn pull_request_detail<'a>(
         status_section,
         Space::with_height(theme::SP_SM),
         text("LINKED ISSUES")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::TEXT_SUBTLE),
@@ -569,6 +579,7 @@ fn group_card<'a>(label: &'a str, body: Element<'a, Message>) -> Element<'a, Mes
     container(
         column![
             text(label.to_uppercase())
+                .wrapping(Wrapping::None)
                 .size(theme::FS_XS)
                 .font(theme::font_semibold())
                 .color(color::TEXT_SUBTLE),
@@ -585,6 +596,7 @@ fn group_card<'a>(label: &'a str, body: Element<'a, Message>) -> Element<'a, Mes
 fn labeled_row<'a>(label: &'a str, value: Element<'a, Message>) -> Element<'a, Message> {
     row![
         text(label)
+            .wrapping(Wrapping::None)
             .size(theme::FS_SM)
             .font(theme::font_regular())
             .color(color::TEXT_SUBTLE)
@@ -848,6 +860,7 @@ pub(super) fn diff_content<'a>(props: DiffContentProps<'a>) -> Element<'a, Messa
 fn file_insight_controls<'a>(file: &'a FileChange, actions_disabled: bool) -> Element<'a, Message> {
     row![
         text("FILE INSPECTION")
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .font(theme::font_semibold())
             .color(color::TEXT_SUBTLE),
@@ -987,15 +1000,21 @@ fn file_history_panel<'a>(entries: &'a [naite_core::FileHistoryEntry]) -> Elemen
         col = col.push(
             row![
                 text(entry.short_id.clone())
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_XS)
                     .font(iced::Font::MONOSPACE)
                     .color(color::TEXT_SUBTLE),
-                text(entry.summary.clone())
-                    .size(theme::FS_SM)
-                    .font(theme::font_regular())
-                    .width(Length::Fill)
-                    .color(color::TEXT_MUTED),
+                container(
+                    text(entry.summary.clone())
+                        .size(theme::FS_SM)
+                        .font(theme::font_regular())
+                        .wrapping(Wrapping::None)
+                        .color(color::TEXT_MUTED),
+                )
+                .width(Length::Fill)
+                .clip(true),
                 text(format_relative_time(entry.time_seconds))
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_XS)
                     .font(theme::font_regular())
                     .color(color::TEXT_SUBTLE),
@@ -1022,18 +1041,24 @@ fn file_blame_panel<'a>(lines: &'a [naite_core::BlameLine]) -> Element<'a, Messa
         col = col.push(
             row![
                 text(format!("{:>4}", line.line_number))
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_XS)
                     .font(iced::Font::MONOSPACE)
                     .color(color::TEXT_SUBTLE),
                 text(line.short_id.clone())
+                    .wrapping(Wrapping::None)
                     .size(theme::FS_XS)
                     .font(iced::Font::MONOSPACE)
                     .color(color::TEXT_SUBTLE),
-                text(line.contents.clone())
-                    .size(theme::FS_SM)
-                    .font(theme::font_code())
-                    .width(Length::Fill)
-                    .color(color::TEXT_MUTED),
+                container(
+                    text(line.contents.clone())
+                        .size(theme::FS_SM)
+                        .font(theme::font_code())
+                        .wrapping(Wrapping::None)
+                        .color(color::TEXT_MUTED),
+                )
+                .width(Length::Fill)
+                .clip(true),
             ]
             .align_y(Alignment::Center)
             .spacing(theme::SP_SM),
@@ -1053,6 +1078,7 @@ fn file_list<'a>(
     wip_kind: Option<WorktreeDiffKind>,
 ) -> Element<'a, Message> {
     let mut col = column![text("FILES")
+        .wrapping(Wrapping::None)
         .size(theme::FS_XS)
         .font(theme::font_semibold())
         .color(color::TEXT_SUBTLE)]
@@ -1062,15 +1088,19 @@ fn file_list<'a>(
         let label = format!("{} {}", status_label(file.status), file.path);
         let pressable = button(
             row![
-                text(label)
-                    .size(theme::FS_SM)
-                    .font(theme::font_regular())
-                    .color(if selected == i {
-                        color::TEXT
-                    } else {
-                        color::TEXT_MUTED
-                    }),
-                Space::with_width(Length::Fill),
+                container(
+                    text(label)
+                        .size(theme::FS_SM)
+                        .font(theme::font_regular())
+                        .wrapping(Wrapping::None)
+                        .color(if selected == i {
+                            color::TEXT
+                        } else {
+                            color::TEXT_MUTED
+                        }),
+                )
+                .width(Length::Fill)
+                .clip(true),
                 icons::icon(IconName::ChevronRight, 13, color::TEXT_SUBTLE),
             ]
             .align_y(Alignment::Center),
@@ -1737,6 +1767,7 @@ fn next_line_numbers(
 fn copyable_meta_field<'a>(label: &'a str, value: &str) -> Element<'a, Message> {
     let value_owned = value.to_string();
     let value_text = text(value_owned.clone())
+        .wrapping(Wrapping::None)
         .size(theme::FS_SM)
         .font(iced::Font::MONOSPACE)
         .color(color::TEXT);
@@ -1760,6 +1791,7 @@ fn copyable_meta_field<'a>(label: &'a str, value: &str) -> Element<'a, Message> 
 
     column![
         text(label.to_uppercase())
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .color(color::TEXT_SUBTLE)
             .font(theme::font_semibold()),
@@ -1785,6 +1817,7 @@ fn meta_field<'a>(label: &'a str, value: &str, mono: bool) -> Element<'a, Messag
 
     column![
         text(label.to_uppercase())
+            .wrapping(Wrapping::None)
             .size(theme::FS_XS)
             .color(color::TEXT_SUBTLE)
             .font(theme::font_semibold()),
